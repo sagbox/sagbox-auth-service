@@ -1,0 +1,77 @@
+# application.yml
+# Main config for auth-service. Spring Boot reads this on startup.
+# Values like ${DB_PASSWORD:sagbox123} mean: use env var DB_PASSWORD, or default to "sagbox123".
+
+server:
+  port: 8001  # REST API port
+
+spring:
+  application:
+    name: auth-service
+
+  # ── PostgreSQL connection ──
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sagbox}
+    username: ${DB_USERNAME:sagbox}
+    password: ${DB_PASSWORD:sagbox123}
+
+  # ── JPA / Hibernate ──
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Don't auto-create tables — Flyway handles migrations
+    properties:
+      hibernate:
+        default_schema: sagbox_auth  # This service only sees its own schema
+        format_sql: true
+    show-sql: true  # Log SQL queries (disable in production)
+
+  # ── Flyway (database migrations) ──
+  flyway:
+    enabled: true
+    schemas: sagbox_auth  # Run migrations only in this schema
+    locations: classpath:db/migration
+
+  # ── Redis ──
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  # ── RabbitMQ ──
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:sagbox}
+    password: ${RABBITMQ_PASSWORD:sagbox123}
+
+# ── gRPC server config ──
+# Other services connect to this port to call ValidateToken, GetUserById, etc.
+grpc:
+  server:
+    port: 9001  # gRPC port (separate from REST port 8001)
+
+# ── JWT config ──
+jwt:
+  access-token:
+    expiration: 900000        # 15 minutes in milliseconds
+  refresh-token:
+    expiration: 604800000     # 7 days in milliseconds
+  # RSA key paths — generated locally, never committed to git
+  private-key: classpath:keys/private.pem
+  public-key: classpath:keys/public.pem
+
+# ── Actuator (health checks, metrics) ──
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ── Logging ──
+logging:
+  level:
+    com.sagbox.auth: DEBUG
+    org.springframework.security: DEBUG
