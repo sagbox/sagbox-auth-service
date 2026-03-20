@@ -19,5 +19,5 @@ COPY --from=builder /app/build/libs/*.jar app.jar
 RUN addgroup -S sagbox && adduser -S sagbox -G sagbox
 USER sagbox
 
-EXPOSE 8001 9001
+EXPOSE 8001 9091
 ENTRYPOINT ["java", "-jar", "app.jar"]
