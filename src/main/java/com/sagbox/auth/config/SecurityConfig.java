@@ -15,11 +15,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.List;
 
 /**
  * Spring Security configuration.
@@ -47,9 +42,6 @@ public class SecurityConfig {
                 // Disable CSRF — not needed for stateless REST APIs.
                 // CSRF protection is for cookie-based sessions (which we don't use).
                 .csrf(AbstractHttpConfigurer::disable)
-
-                // CORS — allow frontend to make cross-origin requests
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 // Stateless session — no HTTP session, every request is authenticated via JWT
                 .sessionManagement(session ->
@@ -107,21 +99,4 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    /**
-     * CORS configuration.
-     * Allows the React frontend (localhost:5173 in dev) to make API calls.
-     * In production, this would be the Cloudflare Pages domain.
-     */
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("http://localhost:*", "https://*.sagbox.dev"));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
-    }
 }
